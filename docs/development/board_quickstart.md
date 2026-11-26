@@ -294,6 +294,17 @@ the app's channel, and that the app left the worker running.
 
 ### Use it
 
+For the large-screen demo, open the board uploader dashboard:
+
+```text
+http://<BOARD>:8765/
+```
+
+After the phone app uploads a recording, the dashboard polls `/meetings` and
+`/meeting/<id>` and shows the current state, topic progress, summary, speaker
+count, and transcript. This is the audience-facing screen; the phone remains
+the recorder, uploader, and notification surface.
+
 ```bash
 BOARD=192.168.1.50
 curl -s -X POST http://$BOARD:8081/start -H 'Content-Type: application/json' \

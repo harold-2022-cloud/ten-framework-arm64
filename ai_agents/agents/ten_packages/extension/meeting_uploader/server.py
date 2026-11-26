@@ -29,7 +29,7 @@ from typing import Awaitable, Callable, Optional
 
 from aiohttp import web
 
-from . import store
+from . import dashboard, store
 from .config import MeetingUploaderConfig
 
 # Hands a landed meeting to the controller; returns why that failed, or None.
@@ -50,6 +50,7 @@ FILES = {
 
 
 UPLOADS = web.AppKey("uploads", "Uploads")
+DASHBOARD_PATHS = {"/", "/dashboard"}
 
 
 class _TooLarge(Exception):
@@ -362,6 +363,8 @@ def _guard(token: str):
 
     @web.middleware
     async def guard(request: web.Request, handler):
+        if request.method == "GET" and request.path in DASHBOARD_PATHS:
+            return await handler(request)
         if token:
             given = request.headers.get("Authorization", "").encode()
             if not hmac.compare_digest(given, expected):
@@ -381,6 +384,8 @@ def make_app(
     uploads = Uploads(config, emit, free_mb=free_mb, now=now, log=log)
     app = web.Application(middlewares=[_guard(config.auth_token)])
     app[UPLOADS] = uploads
+    app.router.add_get("/", dashboard.page)
+    app.router.add_get("/dashboard", dashboard.page)
     app.router.add_post("/meeting/upload", uploads.upload)
     app.router.add_get("/meetings", uploads.meetings)
     app.router.add_get("/meeting/{meeting_id}", uploads.status)

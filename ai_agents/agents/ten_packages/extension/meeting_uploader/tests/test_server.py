@@ -447,8 +447,21 @@ async def test_meetings_are_listed(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_with_a_token_set_every_request_must_carry_it(tmp_path):
+async def test_dashboard_page_is_served(tmp_path):
+    async with client(tmp_path) as c:
+        r = await c.get("/")
+        text = await r.text()
+        alias = await c.get("/dashboard")
+
+    assert r.status == 200
+    assert alias.status == 200
+    assert "N1-655 Local Meeting AI" in text
+
+
+@pytest.mark.asyncio
+async def test_with_a_token_set_api_requests_must_carry_it(tmp_path):
     async with client(tmp_path, auth_token="s3cret") as c:
+        dashboard = await c.get("/")
         bare = await c.get("/meetings")
         wrong = await c.get(
             "/meetings", headers={"Authorization": "Bearer nope"}
@@ -458,6 +471,7 @@ async def test_with_a_token_set_every_request_must_carry_it(tmp_path):
             "/meetings", headers={"Authorization": "Bearer s3cret"}
         )
 
+    assert dashboard.status == 200
     assert (bare.status, wrong.status, upload.status) == (401, 401, 401)
     assert landed(tmp_path) == []
     assert right.status == 200

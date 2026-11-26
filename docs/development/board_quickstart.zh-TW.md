@@ -261,6 +261,16 @@ python3.12 tools/ambarella/check_meeting_worker.py
 
 ### 使用
 
+大屏展示直接開板子的 uploader dashboard：
+
+```text
+http://<BOARD>:8765/
+```
+
+手機 App 上傳後，dashboard 會自動輪詢 `/meetings` 和 `/meeting/<id>`，
+顯示目前狀態、話題進度、摘要、說話人數和逐字稿。這個畫面是 demo 的主展示面；
+手機只負責錄音、上傳和通知。
+
 ```bash
 BOARD=192.168.1.50
 curl -s -X POST http://$BOARD:8081/start -H 'Content-Type: application/json' \

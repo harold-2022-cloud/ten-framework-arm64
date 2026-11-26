@@ -84,8 +84,7 @@ async def test_logged_answer_reaches_tts_without_empty_final_text():
     )
 
     calls = [
-        (call.args[0], call.args[1])
-        for call in ext._send_to_tts.call_args_list
+        (call.args[0], call.args[1]) for call in ext._send_to_tts.call_args_list
     ]
     assert calls == [
         (segment, index == len(EXPECTED_TTS_SEGMENTS) - 1)

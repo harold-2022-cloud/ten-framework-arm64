@@ -19,8 +19,9 @@ class MeetingUploaderConfig(BaseModel):
     # is 115 MB an hour.
     min_free_mb: float = 250.0
 
-    # Empty: no check. Set: every request must carry
-    # "Authorization: Bearer <auth_token>".
+    # Empty: no check. Set: every API request must carry
+    # "Authorization: Bearer <auth_token>". The dashboard shell can still load;
+    # its API calls will ask for the token.
     auth_token: str = ""
 
     # The Go server injects channel into any node that declares it; the
